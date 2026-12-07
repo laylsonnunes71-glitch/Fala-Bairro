@@ -12,8 +12,7 @@ from urllib.parse import urlsplit
 PASTA = Path(__file__).resolve().parent
 BANCO = PASTA / 'banco.db'
 SESSOES = {}
-CAMPOS_ENDERECO = {'rua': 150, 'numero': 20, 'bairro': 100, 'cidade': 100, 'uf': 2, 'referencia': 200}
-UFS = 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split()
+CAMPOS_ENDERECO = {'rua': 150, 'numero': 20}
 STATUS = ('Pendente', 'Aprovada', 'Em progresso', 'Concluída', 'Rejeitada')
 TIPOS = ['Alagamento', 'Buraco na rua', 'Iluminação pública', 'Coleta de lixo', 'Outro']
 
@@ -48,7 +47,7 @@ def iniciar_banco():
                 status = registro.get('status', 'Pendente')
                 status = {'Aguardando avaliação': 'Pendente', 'Aguardando atendimento': 'Aprovada', 'Em progresso': 'Em progresso', 'Concluída': 'Concluída', 'Rejeitada': 'Rejeitada'}.get(registro.get('andamento'), status)
                 endereco = [registro.get(campo, '') for campo in CAMPOS_ENDERECO]
-                db.execute('INSERT INTO denuncias (id, usuario_id, tipo, descricao, rua, numero, bairro, cidade, uf, referencia, status, criado_em) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', (registro['id'], registro['usuario_id'], registro['tipo'], registro['descricao'], *endereco, status, registro['criado_em']))
+                db.execute('INSERT INTO denuncias (id, usuario_id, tipo, descricao, rua, numero, status, criado_em) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', (registro['id'], registro['usuario_id'], registro['tipo'], registro['descricao'], *endereco, status, registro['criado_em']))
             db.execute('DROP TABLE denuncias_antigas')
         if not db.execute('SELECT id FROM usuarios WHERE email = ?', ('admin@falabairro.local',)).fetchone():
             db.execute('INSERT INTO usuarios (nome, email, senha, admin) VALUES (?, ?, ?, 1)',
@@ -104,7 +103,7 @@ class Servidor(BaseHTTPRequestHandler):
             if caminho == '/api/denuncias':
                 if not usuario:
                     return self.responder({'erro': 'Faça login.'}, 401)
-                sql = '''SELECT d.id, d.tipo, d.descricao, d.rua, d.numero, d.bairro, d.cidade, d.uf, d.referencia, d.criado_em, d.status, u.nome AS morador, u.email AS email_morador
+                sql = '''SELECT d.id, d.tipo, d.descricao, d.rua, d.numero, d.criado_em, d.status, u.nome AS morador, u.email AS email_morador
                          FROM denuncias d JOIN usuarios u ON u.id = d.usuario_id'''
                 if usuario['admin']:
                     linhas = db.execute(sql + ' ORDER BY d.id DESC').fetchall()
@@ -163,7 +162,7 @@ class Servidor(BaseHTTPRequestHandler):
                     if usuario['admin']:
                         return self.responder({'erro': 'Use uma conta de morador para registrar.'}, 403)
                     tipo, descricao, endereco = self.validar_denuncia(dados)
-                    db.execute('INSERT INTO denuncias (usuario_id, tipo, descricao, rua, numero, bairro, cidade, uf, referencia) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                    db.execute('INSERT INTO denuncias (usuario_id, tipo, descricao, rua, numero) VALUES (?, ?, ?, ?, ?)',
                                (usuario['id'], tipo, descricao, *endereco))
                     db.commit()
                     return self.responder({'mensagem': 'Denúncia registrada. Acompanhe o andamento em Minhas denúncias.'}, 201)
@@ -192,7 +191,7 @@ class Servidor(BaseHTTPRequestHandler):
                             mensagem = 'Denúncia excluída.'
                         else:
                             tipo, descricao, endereco = self.validar_denuncia(dados)
-                            alteracao = db.execute("UPDATE denuncias SET tipo = ?, descricao = ?, rua = ?, numero = ?, bairro = ?, cidade = ?, uf = ?, referencia = ? WHERE id = ? AND usuario_id = ? AND status = 'Pendente'", (tipo, descricao, *endereco, identificador, usuario['id']))
+                            alteracao = db.execute("UPDATE denuncias SET tipo = ?, descricao = ?, rua = ?, numero = ? WHERE id = ? AND usuario_id = ? AND status = 'Pendente'", (tipo, descricao, *endereco, identificador, usuario['id']))
                             mensagem = 'Denúncia atualizada.'
                         if not alteracao.rowcount:
                             return self.responder({'erro': 'Apenas denúncias pendentes podem ser alteradas.'}, 409)
@@ -209,8 +208,7 @@ class Servidor(BaseHTTPRequestHandler):
         if tipo not in TIPOS or not 5 <= len(descricao) <= 1000:
             raise ValueError('Denúncia inválida.')
         endereco = {campo: str(dados.get(campo, '') or '').strip() for campo in CAMPOS_ENDERECO}
-        endereco['uf'] = endereco['uf'].upper()
-        if any(not endereco[campo] for campo in ('rua', 'numero', 'bairro', 'cidade', 'uf')) or endereco['uf'] not in UFS:
+        if any(not valor for valor in endereco.values()):
             raise ValueError('Endereço inválido.')
         if any(len(endereco[campo]) > limite for campo, limite in CAMPOS_ENDERECO.items()):
             raise ValueError('Endereço inválido.')

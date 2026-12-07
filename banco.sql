@@ -15,10 +15,6 @@ CREATE TABLE IF NOT EXISTS denuncias (
     descricao TEXT NOT NULL,
     rua TEXT NOT NULL DEFAULT '',
     numero TEXT NOT NULL DEFAULT '',
-    bairro TEXT NOT NULL DEFAULT '',
-    cidade TEXT NOT NULL DEFAULT '',
-    uf TEXT NOT NULL DEFAULT '',
-    referencia TEXT NOT NULL DEFAULT '',
     status TEXT NOT NULL DEFAULT 'Pendente' CHECK (status IN ('Pendente', 'Aprovada', 'Em progresso', 'Concluída', 'Rejeitada')),
     criado_em TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
 );

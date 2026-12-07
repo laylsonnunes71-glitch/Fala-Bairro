@@ -37,7 +37,6 @@ async function entrar(conta) {
         $('subtitulo').textContent = conta.admin ? 'Atualize o status das denúncias.' : 'Registre e acompanhe o andamento das suas denúncias.';
         $('titulo-lista').textContent = conta.admin ? 'Denúncias recebidas' : 'Minhas denúncias';
         $('orientacao-lista').textContent = conta.admin ? 'Selecione o status de cada denúncia.' : 'Acompanhe aqui o status de cada denúncia.';
-        $('filtro').value = 'Todas';
         $('nova').hidden = Boolean(conta.admin);
         await carregarDenuncias();
     } else {
@@ -59,7 +58,7 @@ function abrirEditor(denuncia) {
     if (denuncia) {
         $('form-denuncia').elements.tipo.value = denuncia.tipo;
         $('form-denuncia').elements.descricao.value = denuncia.descricao;
-        for (const campo of ['rua', 'numero', 'bairro', 'cidade', 'uf', 'referencia']) {
+        for (const campo of ['rua', 'numero']) {
             $('form-denuncia').elements[campo].value = denuncia[campo] || '';
         }
     }
@@ -81,11 +80,9 @@ async function carregarDenuncias() {
     if (!conta) return;
     const resultado = await api('/denuncias');
     if (usuario !== conta) return;
-    const filtro = $('filtro').value;
-    const denuncias = resultado.denuncias.filter(d => filtro === 'Todas' || d.status === filtro);
+    const denuncias = resultado.denuncias;
     const lista = $('denuncias');
     lista.replaceChildren();
-    $('total').textContent = denuncias.length + ' registro(s)';
     if (!denuncias.length) {
         lista.append(elemento('p', 'Nenhuma denúncia encontrada.'));
         return;
@@ -95,9 +92,8 @@ async function carregarDenuncias() {
         const data = denuncia.criado_em.slice(0, 10).split('-').reverse().join('/');
         item.append(elemento('h3', denuncia.tipo + ' · #' + denuncia.id));
         item.append(elemento('p', denuncia.descricao));
-        const endereco = [denuncia.rua, denuncia.numero, denuncia.bairro, [denuncia.cidade, denuncia.uf].filter(Boolean).join(' - ')].filter(Boolean).join(', ');
+        const endereco = [denuncia.rua, denuncia.numero].filter(Boolean).join(', ');
         item.append(elemento('p', 'Endereço: ' + (endereco || 'Não informado'), 'detalhes'));
-        if (denuncia.referencia) item.append(elemento('p', 'Referência: ' + denuncia.referencia, 'detalhes'));
         item.append(elemento('p', (usuario.admin ? 'Morador: ' + denuncia.morador + ' (' + denuncia.email_morador + ') · ' : '') + data, 'detalhes'));
         const classes = {'Pendente': 'pendente', 'Aprovada': 'progresso', 'Em progresso': 'progresso', 'Concluída': 'aprovada', 'Rejeitada': 'rejeitada'};
         const acoes = elemento('div', '', 'acoes');
@@ -165,7 +161,6 @@ $('abrir-login').onclick = () => mostrarCadastro(false);
 $('nova').onclick = () => abrirEditor();
 $('cancelar').onclick = fecharEditor;
 $('atualizar').onclick = () => carregarDenuncias().catch(erro => avisar(erro.message, true));
-$('filtro').onchange = $('atualizar').onclick;
 $('sair').onclick = async () => {
     try { await api('/sair', 'POST', {}); await entrar(null); }
     catch (erro) { avisar(erro.message, true); }
@@ -189,7 +184,6 @@ enviarFormulario('login', async dados => {
 enviarFormulario('form-denuncia', async dados => {
     const resultado = await api(editando ? '/denuncias/' + editando : '/denuncias', editando ? 'PUT' : 'POST', dados);
     fecharEditor();
-    $('filtro').value = 'Todas';
     await carregarDenuncias();
     avisar(resultado.mensagem);
 });
