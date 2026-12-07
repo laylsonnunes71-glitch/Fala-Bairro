@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fala Bairro</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/script.js" defer></script>
+</head>
+<body>
+    <header>
+        <a class="marca" href="/">Fala <span>Bairro</span><small>Sua voz, um bairro melhor!</small></a>
+        <button id="sair" class="secundario" hidden>Sair</button>
+    </header>
+    <main>
+        <div id="aviso" role="status" hidden></div>
+        <section id="inicio" class="inicio">
+            <div class="apresentacao">
+                <p class="etiqueta">PROJETO INTEGRADOR</p>
+                <h1>Ajude a melhorar o seu bairro.</h1>
+                <p>Registre problemas da comunidade, como buracos, alagamentos, iluminação pública e coleta de lixo.</p>
+                <p class="nota">Uma proposta para aproximar moradores e administração.</p>
+            </div>
+            <div class="cartao">
+                <div id="login-area">
+                    <h2>Entrar</h2>
+                    <p>Acesse sua conta para registrar denúncias.</p>
+                    <form id="login">
+                        <label>E-mail<input name="email" type="email" required autocomplete="email"></label>
+                        <label>Senha<input name="senha" type="password" required autocomplete="current-password"></label>
+                        <button type="submit">Entrar</button>
+                    </form>
+                    <p class="alternar">Não tem conta? <button type="button" class="link" id="abrir-cadastro">Cadastre-se</button></p>
+                </div>
+                <div id="cadastro-area" hidden>
+                    <h2>Criar conta</h2>
+                    <form id="cadastro">
+                        <label>Nome<input name="nome" required maxlength="100" autocomplete="name"></label>
+                        <label>E-mail<input name="email" type="email" required maxlength="150" autocomplete="email"></label>
+                        <label>Senha<input name="senha" type="password" required minlength="6" maxlength="128" autocomplete="new-password"></label>
+                        <button type="submit">Cadastrar</button>
+                    </form>
+                    <p class="alternar">Já tem conta? <button type="button" class="link" id="abrir-login">Entrar</button></p>
+                </div>
+            </div>
+        </section>
+        <section id="painel" hidden>
+            <div class="cabecalho-painel">
+                <div><p class="etiqueta" id="papel"></p><h1 id="saudacao"></h1><p id="subtitulo"></p></div>
+                <button id="nova">Nova denúncia</button>
+            </div>
+            <section id="editor" class="cartao" hidden>
+                <h2 id="titulo-editor">Registrar denúncia</h2>
+                <form id="form-denuncia">
+                    <label>Tipo de problema
+                        <select name="tipo" required>
+                            <option value="">Selecione o tipo</option>
+                            <option>Alagamento</option><option>Buraco na rua</option><option>Iluminação pública</option><option>Coleta de lixo</option><option>Outro</option>
+                        </select>
+                    </label>
+                    <label>Descrição<textarea name="descricao" rows="4" minlength="5" maxlength="1000" placeholder="Descreva o problema e informe onde acontece." required></textarea></label>
+                    <div class="acoes"><button type="submit">Salvar denúncia</button><button type="button" id="cancelar" class="secundario">Cancelar</button></div>
+                </form>
+            </section>
+            <section class="cartao lista">
+                <div class="cabecalho-lista"><h2 id="titulo-lista">Minhas denúncias</h2><span id="total"></span></div>
+                <div id="denuncias"></div>
+            </section>
+        </section>
+    </main>
+    <footer>Fala Bairro · Projeto Integrador · MVP acadêmico</footer>
+</body>
+</html>
