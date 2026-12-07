@@ -43,3 +43,15 @@ button:disabled { opacity: .6; cursor: wait; }
 #aviso.erro { color: #9d3030; background: #fcecec; border-color: #e5c7c7; }
 footer { text-align: center; font-size: 13px; padding: 24px; color: #4e6579; }
 @media (max-width: 680px) { main { margin: 24px auto; } .inicio { grid-template-columns: 1fr; gap: 22px; } .cartao { padding: 20px; } }
+
+#filtro { width: auto; max-width: 100%; }
+#atualizar { font-size: 14px; }
+.status { display: inline-block; padding: 6px 10px; border-radius: 6px; font-size: 14px; font-weight: bold; margin-bottom: 12px; }
+.pendente { background: #fff0c7; color: #795300; }
+.aprovada { background: #dff3e8; color: #17643d; }
+.rejeitada { background: #fce4e4; color: #9c2929; }
+
+.linha-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.status { margin-right: 8px; }
+.progresso { background: #e4f2fc; color: #18538a; }
+@media (max-width: 480px) { .linha-campos { grid-template-columns: 1fr; } }

@@ -24,7 +24,7 @@
             <div class="cartao">
                 <div id="login-area">
                     <h2>Entrar</h2>
-                    <p>Acesse sua conta para registrar denúncias.</p>
+                    <p>Acesse sua conta para registrar e acompanhar denúncias.</p>
                     <form id="login">
                         <label>E-mail<input name="email" type="email" required autocomplete="email"></label>
                         <label>Senha<input name="senha" type="password" required autocomplete="current-password"></label>
@@ -58,12 +58,24 @@
                             <option>Alagamento</option><option>Buraco na rua</option><option>Iluminação pública</option><option>Coleta de lixo</option><option>Outro</option>
                         </select>
                     </label>
-                    <label>Descrição<textarea name="descricao" rows="4" minlength="5" maxlength="1000" placeholder="Descreva o problema e informe onde acontece." required></textarea></label>
-                    <div class="acoes"><button type="submit">Salvar denúncia</button><button type="button" id="cancelar" class="secundario">Cancelar</button></div>
+                    <label>Rua ou avenida<input name="rua" maxlength="150" required placeholder="Ex.: Rua das Flores"></label>
+                    <div class="linha-campos">
+                        <label>Número<input name="numero" maxlength="20" required placeholder="Ex.: 120 ou S/N"></label>
+                        <label>Bairro<input name="bairro" maxlength="100" required></label>
+                    </div>
+                    <div class="linha-campos">
+                        <label>Cidade<input name="cidade" maxlength="100" required></label>
+                        <label>UF<select name="uf" required><option value="">Selecione</option><option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option><option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option><option>MT</option><option>MS</option><option>MG</option><option>PA</option><option>PB</option><option>PR</option><option>PE</option><option>PI</option><option>RJ</option><option>RN</option><option>RS</option><option>RO</option><option>RR</option><option>SC</option><option>SP</option><option>SE</option><option>TO</option></select></label>
+                    </div>
+                    <label>Complemento ou ponto de referência (opcional)<input name="referencia" maxlength="200" placeholder="Ex.: próximo à escola"></label>
+                    <label>Descrição<textarea name="descricao" rows="4" minlength="5" maxlength="1000" placeholder="Descreva o problema." required></textarea></label>
+                    <div class="acoes"><button type="submit">Enviar denúncia</button><button type="button" id="cancelar" class="secundario">Cancelar</button></div>
                 </form>
             </section>
             <section class="cartao lista">
-                <div class="cabecalho-lista"><h2 id="titulo-lista">Minhas denúncias</h2><span id="total"></span></div>
+                <div class="cabecalho-lista"><h2 id="titulo-lista">Minhas denúncias</h2><button id="atualizar" class="secundario" type="button">Atualizar</button></div>
+                <p id="orientacao-lista"></p>
+                <div class="cabecalho-lista"><label for="filtro">Filtrar por status</label><select id="filtro"><option value="Todas">Todas</option><option>Pendente</option><option>Aprovada</option><option>Em progresso</option><option>Concluída</option><option>Rejeitada</option></select><span id="total"></span></div>
                 <div id="denuncias"></div>
             </section>
         </section>
